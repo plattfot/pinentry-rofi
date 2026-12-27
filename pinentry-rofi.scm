@@ -434,6 +434,13 @@ Return the input from the user if succeeded else #f."
       (exit #t))
     regex-match))
 
+(define (pinentry-settimeout pinentry line)
+  "Acknowledge SETTIMEOUT without applying a timeout."
+  (let ((regex-match (regexp-exec (make-regexp "^SETTIMEOUT([[:blank:]].*)?$") line)))
+    (when regex-match
+      (set-pinentry-ok! pinentry #t))
+    regex-match))
+
 (define (pinentry-loop pinentry input-port)
   (let ((line (get-line input-port)))
     (unless (eof-object? line)
@@ -450,6 +457,7 @@ Return the input from the user if succeeded else #f."
        ((pinentry-confirm pinentry line rofi-popup))
        ((pinentry-seterror pinentry line))
        ((pinentry-settitle pinentry line))
+       ((pinentry-settimeout pinentry line))
        ((pinentry-bye pinentry line))
        (#t (begin
              (let ((log (pinentry-logfile pinentry)))
